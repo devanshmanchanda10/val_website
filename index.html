@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will you be my Valentine?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden; /* Prevent scrollbars when button moves */
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+        }
+
+        /* Initial Background */
+        .heart-bg {
+            background-color: #ffe4e6;
+            background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 3.22l-.61-.6a5.5 5.5 0 0 0-7.78 7.77L10 18.78l8.39-8.4a5.5 5.5 0 0 0-7.78-7.77l-.61.61z' fill='%23fb7185' fill-opacity='0.2' fill-rule='evenodd'/%3E%3C/svg%3E");
+            transition: background 1s ease;
+        }
+
+        /* Success Background (New Page Look) */
+        .success-bg {
+            background: linear-gradient(135deg, #fff0f3 0%, #fda4af 100%);
+        }
+
+        .btn-yes {
+            transition: all 0.1s ease;
+            position: absolute; 
+            /* Start relative but become absolute/fixed once hovered */
+        }
+
+        /* Pulse animation for the heart */
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .beating-heart {
+            animation: heartbeat 1.5s infinite;
+        }
+
+        /* Fade in for the new page */
+        @keyframes fadeInScale {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .new-page-enter {
+            animation: fadeInScale 0.8s ease-out forwards;
+        }
+
+        /* Simulated Chrome Browser Bar Styles */
+        .browser-bar {
+            background: #dfe1e5; /* Chrome toolbar grey */
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            border-bottom: 1px solid #b1b3b6;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            color: #5f6368;
+            align-items: center;
+        }
+
+        .nav-btn {
+            width: 28px;
+            height: 28px;
+            padding: 4px;
+            border-radius: 50%;
+            transition: background 0.2s;
+            cursor: default;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-btn:hover {
+            background-color: rgba(0,0,0,0.06);
+        }
+        
+        .url-input-container {
+            background: white;
+            border: 1px solid transparent; /* Chrome usually has no border unless focused */
+            border-radius: 999px; /* Pill shape */
+            padding: 5px 14px;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: #202124;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+            margin: 0 6px;
+            height: 34px;
+            transition: box-shadow 0.2s, background-color 0.2s;
+            max-width: 800px; /* Chrome centers the bar slightly */
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .url-input-container:focus-within {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+            background: white;
+        }
+        
+        /* Flex alignment wrapper to keep bar centered like Chrome */
+        .bar-wrapper {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .url-prefix {
+            color: #202124;
+            white-space: pre;
+            display: flex;
+            align-items: center;
+        }
+
+        .url-protocol {
+            color: #166534; /* Chrome green for https */
+        }
+
+        .url-input {
+            border: none;
+            outline: none;
+            flex-grow: 1;
+            color: #202124;
+            background: transparent;
+            margin-left: 0;
+            padding: 0;
+            min-width: 50px;
+            font-family: inherit;
+        }
+
+        .traffic-lights {
+            display: flex;
+            gap: 8px;
+            padding-left: 4px;
+        }
+        .traffic-light {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        .red { background: #ff5f57; }
+        .yellow { background: #febc2e; }
+        .green { background: #28c840; }
+        
+        .icon-lock {
+            width: 14px;
+            height: 14px;
+            margin-right: 8px;
+            color: #5f6368;
+        }
+    </style>
+</head>
+<body id="main-body" class="heart-bg h-screen w-screen flex flex-col pt-16">
+
+    <!-- Simulated Chrome Browser Bar -->
+    <div class="browser-bar">
+        <div class="traffic-lights mr-2">
+            <div class="traffic-light red"></div>
+            <div class="traffic-light yellow"></div>
+            <div class="traffic-light green"></div>
+        </div>
+        
+        <div class="nav-buttons">
+            <!-- Back -->
+            <div class="nav-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+            </div>
+            <!-- Forward -->
+            <div class="nav-btn text-gray-400">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+            </div>
+            <!-- Reload -->
+            <div class="nav-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            </div>
+        </div>
+
+        <div class="bar-wrapper">
+            <div class="url-input-container">
+                <!-- Tune/Lock Icon -->
+                <svg viewBox="0 0 24 24" fill="currentColor" class="icon-lock"><path d="M12 17a2 2 0 0 0 2-2 2 2 0 0 0-2-2 2 2 0 0 0-2 2 2 2 0 0 0 2 2Zm6-9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h1V6a5 5 0 0 1 5-5 5 5 0 0 1 5 5v2h1Zm-6-5a3 3 0 0 0-3 3v2h6V6a3 3 0 0 0-3-3Z"/></svg>
+                
+                <div class="url-prefix">
+                    <span class="url-protocol">https://</span><span>valentinerequest.com/</span>
+                    <span id="url-param">?you_my_valentines/</span>
+                </div>
+                <input type="text" id="fake-url-input" class="url-input" placeholder="" onkeydown="checkFakeUrl(event)" autocomplete="off">
+            </div>
+        </div>
+        
+        <!-- Menu Icon -->
+        <div class="nav-btn text-gray-600">
+             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </div>
+    </div>
+
+    <div class="flex-grow flex flex-col items-center justify-center text-center p-4">
+
+        <!-- Screen 1: The Question -->
+        <div id="question-screen" class="hidden flex-col items-center space-y-8 w-full max-w-lg">
+            <div class="text-6xl text-rose-500 beating-heart">❤️</div>
+            <h1 class="text-4xl md:text-5xl text-rose-600 drop-shadow-sm">Will you be my valentine?</h1>
+            
+            <div class="relative w-full h-32 flex justify-center items-center space-x-8" id="button-container">
+                <!-- No Button -->
+                <button onclick="handleNoClick()" 
+                        class="z-20 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105">
+                    No
+                </button>
+
+                <!-- Yes Button (The Prank) -->
+                <button id="yes-btn"
+                        onmouseover="moveButton()" 
+                        onclick="moveButton()"
+                        class="z-30 bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-rose-500/50">
+                    Yes
+                </button>
+            </div>
+
+            <p id="error-msg" class="text-xl text-red-500 font-bold opacity-0 transition-opacity duration-300 h-8">
+                Try again 
+            </p>
+        </div>
+
+        <!-- Screen 2: Success (Video Player Button) -->
+        <div id="success-screen" class="hidden flex-col items-center justify-center w-full h-full absolute top-0 left-0 space-y-8 new-page-enter" style="top: 60px;"> <!-- offset for bar -->
+            
+            <!-- Video Container (Clickable) -->
+            <div class="relative w-full max-w-lg mx-auto p-4 group">
+                <!-- Glow Effect -->
+                <div class="absolute -inset-1 bg-gradient-to-r from-pink-600 to-rose-600 rounded-2xl blur opacity-75 transition duration-1000"></div>
+                
+                <!-- "Video" Box (Actually a link) -->
+                <div class="relative bg-black rounded-2xl overflow-hidden shadow-2xl border-4 border-white/50 aspect-video flex items-center justify-center">
+                    <a href="https://drive.google.com/file/d/1S-isbLShD2RsbxN_hNSYMgwyBxVx0W0v/view?usp=sharing" target="_blank" class="group/btn relative flex items-center justify-center w-full h-full">
+                        <!-- Background Pattern/Placeholder -->
+                        <div class="absolute inset-0 bg-gray-900 opacity-50"></div>
+                        
+                        <!-- Pulse Effect behind button -->
+                        <div class="absolute bg-rose-500 rounded-full w-20 h-20 blur opacity-50 animate-ping"></div>
+                        
+                        <!-- Play Button UI -->
+                        <div class="relative bg-white text-rose-600 rounded-full p-6 shadow-lg transform transition group-hover/btn:scale-110 z-10">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </div>
+                        
+                        <span class="absolute bottom-6 text-white/80 font-bold text-lg">CLICK HERE FOR THE SURPRISE 🎁</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white/50 backdrop-blur-sm p-6 rounded-2xl shadow-xl border border-rose-200">
+                <p class="text-2xl text-rose-800 font-bold">FOR YOU MY LOVE &lt;3</p>
+            </div>
+            
+            <div class="absolute bottom-10 text-rose-400/50 text-sm pointer-events-none">
+                (Prank Solved)
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const KEY = 'you_my_valentines';
+        
+        // Function to check URL and manage state
+        function init() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const val = urlParams.get(KEY);
+            const hash = window.location.hash; 
+
+            // Logic: Check if real URL has it (if deployed) OR check simulated state
+            const isMatch = (val && (val.toLowerCase() === 'yes' || val.toLowerCase() === '/yes')) ||
+                            (hash && (hash.toLowerCase() === '#/yes' || hash.toLowerCase() === '#yes'));
+
+            if (isMatch) {
+                showSuccess();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function showSuccess() {
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('question-screen').classList.remove('flex');
+            const successScreen = document.getElementById('success-screen');
+            successScreen.classList.remove('hidden');
+            successScreen.classList.add('flex');
+            document.getElementById('main-body').classList.remove('heart-bg');
+            document.getElementById('main-body').classList.add('success-bg');
+            
+            // Visual update for the fake bar on success
+            document.getElementById('fake-url-input').value = 'yes';
+            // Chrome doesn't turn green borders anymore, but we can highlight text
+            document.getElementById('fake-url-input').style.color = '#166534'; 
+        }
+
+        function showQuestion() {
+            const questionScreen = document.getElementById('question-screen');
+            questionScreen.classList.remove('hidden');
+            questionScreen.classList.add('flex');
+            document.getElementById('success-screen').classList.add('hidden');
+        }
+        
+        function checkFakeUrl(event) {
+            if (event.key === 'Enter') {
+                const input = document.getElementById('fake-url-input');
+                // Allow "yes", "/yes", or just "yes" if they deleted everything
+                if (input.value.trim().toLowerCase().includes('yes')) {
+                    showSuccess();
+                    input.blur(); 
+                } else {
+                    // Shake effect if wrong
+                    const container = document.querySelector('.url-input-container');
+                    container.style.boxShadow = '0 0 0 2px #ef4444';
+                    setTimeout(() => {
+                        container.style.boxShadow = '0 1px 2px rgba(0,0,0,0.06)';
+                    }, 500);
+                }
+            }
+        }
+
+        function handleNoClick() {
+            const msg = document.getElementById('error-msg');
+            msg.innerText = "Try again";
+            msg.style.opacity = '1';
+            
+            // Shake animation
+            const btn = document.querySelector('#button-container button:first-child');
+            btn.classList.add('translate-x-2');
+            setTimeout(() => btn.classList.remove('translate-x-2'), 100);
+            
+            setTimeout(() => {
+                msg.style.opacity = '0';
+            }, 2000);
+        }
+
+        function moveButton() {
+            const btn = document.getElementById('yes-btn');
+            
+            // Also attempt to update Real URL history (for realism if not in iframe)
+            try {
+                if (!window.location.search.includes(KEY)) {
+                    const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + `?${KEY}=`;
+                    window.history.replaceState({path: newUrl}, '', newUrl);
+                }
+            } catch (e) { }
+            
+            // Movement Logic
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            const btnWidth = btn.offsetWidth || 100; 
+            const btnHeight = btn.offsetHeight || 40;
+            const padding = 20;
+            const topOffset = 80; // Account for the browser bar
+
+            const maxLeft = viewportWidth - btnWidth - padding;
+            const maxTop = viewportHeight - btnHeight - padding;
+
+            const randomLeft = Math.max(padding, Math.floor(Math.random() * maxLeft));
+            const randomTop = Math.max(topOffset, Math.floor(Math.random() * maxTop));
+
+            btn.style.position = 'fixed'; 
+            btn.style.left = randomLeft + 'px';
+            btn.style.top = randomTop + 'px';
+        }
+
+        window.onload = init;
+
+    </script>
+</body>
+</html>
